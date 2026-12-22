@@ -314,6 +314,8 @@ public:
                 EnhancedSupport::GetSharedIpCountFailedLogins() ? "counted" : "not counted",
                 EnhancedSupport::GetSharedIpWhitelist().size());
 
+        handler->PSendSysMessage("  Warden ban alert: {}", EnhancedSupport::IsWardenAlertEnabled() ? "enabled" : "disabled");
+
         handler->PSendSysMessage("  Ban author: {}", EnhancedSupport::GetBanAuthor());
 
         std::string const& message = EnhancedSupport::GetMailFilterMessage();

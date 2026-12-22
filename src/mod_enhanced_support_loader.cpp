@@ -20,6 +20,7 @@ void AddEnhancedSupportScripts();
 void AddEnhancedSupportCommandScripts();
 void AddEnhancedSupportArenaTelemetryScripts();
 void AddEnhancedSupportDormantLoginScripts();
+void AddEnhancedSupportWardenAlertScripts();
 
 void Addmod_enhanced_supportScripts()
 {
@@ -27,4 +28,5 @@ void Addmod_enhanced_supportScripts()
     AddEnhancedSupportCommandScripts();
     AddEnhancedSupportArenaTelemetryScripts();
     AddEnhancedSupportDormantLoginScripts();
+    AddEnhancedSupportWardenAlertScripts();
 }

@@ -416,6 +416,18 @@ from packet data at all. Interrupts, dispels, CC breaks, trinket-answer CC,
 DoT reapplies and cast cadence all work; judge the distributions rather than
 single values.
 
+### Warden ban alert
+
+`EnhancedSupport.WardenAlert.Enable` (default `0`) reports every account ban
+issued by Warden, with the character, IP, ban duration and reason. The report
+goes to the server log and, when mod-chat-transmitter is available, to Discord
+(the chat filter's channel). Kicks and log-only failures are not reported.
+
+Warden bans only when `Warden.ClientCheckFailAction` is `2` in
+`worldserver.conf` or a check is set to ban in the `warden_action` table. The
+module needs a core that has the `SessionScript::OnWardenPenalty` hook to
+compile.
+
 ### Startup Discord notice
 
 When enabled, posts a decorated Discord message once the world server has
@@ -488,6 +500,7 @@ Examples: `.support keyword add wowgold`, `.support list keywords`,
 | `EnhancedSupport.ArenaTelemetry.Suspect.ReactionMs` | `180` | Latency-adjusted reaction at/below this is "fast" |
 | `EnhancedSupport.ArenaTelemetry.Suspect.MinEvents` | `4` | Minimum fast reactions in a match to flag a player |
 | `EnhancedSupport.ArenaTelemetry.Suspect.Percent` | `60` | Minimum share of the player's reactions that must be fast to flag |
+| `EnhancedSupport.WardenAlert.Enable` | `0` | Report account bans issued by Warden to the log and Discord (ChatFilter alias) |
 | `EnhancedSupport.StartupNotice.Enable` | `0`     | Post a Discord notice on server start with the git revision, how the previous session ended (restart, shutdown or crash, plus its reason) and the peak player count of the previous session and of all time (needs mod-chat-transmitter) |
 | `EnhancedSupport.StartupNotice.Message`| `Server restarted!` | Headline for the startup notice; the full version line is shown below it in a code block |
 | `EnhancedSupport.StartupNotice.DelaySeconds`| `5`  | Seconds to wait after startup before sending, so the relay's WebSocket is up |
@@ -500,6 +513,7 @@ Examples: `.support keyword add wowgold`, `.support list keywords`,
 - `src/cs_enhanced_support.cpp` — the `.support` chat commands.
 - `src/arena_telemetry.cpp` — the arena telemetry recorder (cheat detection).
 - `src/dormant_login.cpp` — the dormant-login detector and the shared-IP alert.
+- `src/warden_alert.cpp` — the Warden ban alert.
 - `src/EnhancedSupport.h` — shared config/keyword API used by the `.cpp` files.
 - `conf/mod-enhanced-support.conf.dist` — distributed config template.
 - `data/sql/db-auth`, `data/sql/db-world`, `data/sql/db-characters` —

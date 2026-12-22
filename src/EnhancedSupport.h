@@ -212,6 +212,11 @@ namespace EnhancedSupport
     bool AddSharedIpWhitelistEntry(std::string const& normalized, std::string const& note, std::string const& addedBy);
     bool RemoveSharedIpWhitelistEntry(std::string const& normalized);
 
+    // Warden alert: report (server log + Discord) when Warden bans an account.
+    // Lives in warden_alert.cpp; LoadConfig() calls LoadWardenAlertConfig().
+    void LoadWardenAlertConfig();
+    bool IsWardenAlertEnabled();
+
     // Arena telemetry (cheat detection): raw cast/aura/position events from live
     // arena matches, written to the characters DB table enhanced_support_arena_events
     // for offline reaction-time and facing analysis. State lives in

@@ -1395,6 +1395,7 @@ namespace EnhancedSupport
 
         LoadArenaTelemetryConfig();
         LoadDormantLoginConfig();
+        LoadWardenAlertConfig();
     }
 }
 
