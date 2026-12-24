@@ -144,6 +144,13 @@ EnhancedSupport.AggressiveMaxLevel = 0
 #                     callout (see Threshold above for the list).
 #        Default:     2
 #
+#    EnhancedSupport.Score.DiscordInvitePoints
+#        Description: Points added for a Discord invite link (discord.gg, discord.com,
+#                     discordapp.com) when the text carries no other web marker. Raid and
+#                     guild recruitment routinely posts one, so it scores below MarkerPoints.
+#        Default:     1
+#                     0 - Discord invites add no points
+#
 #    EnhancedSupport.Score.WeakKeywordPoints
 #    EnhancedSupport.Score.WeakKeywordMaxPoints
 #        Description: Points added per weak keyword found in the collapsed text, and the cap
@@ -171,6 +178,7 @@ EnhancedSupport.AggressiveMaxLevel = 0
 EnhancedSupport.Score.Threshold = 4
 EnhancedSupport.Score.KeywordPoints = 2
 EnhancedSupport.Score.MarkerPoints = 2
+EnhancedSupport.Score.DiscordInvitePoints = 1
 EnhancedSupport.Score.WeakKeywordPoints = 1
 EnhancedSupport.Score.WeakKeywordMaxPoints = 2
 EnhancedSupport.Score.RepeatCopyPoints = 1

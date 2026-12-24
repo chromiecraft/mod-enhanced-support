@@ -477,7 +477,7 @@ Examples: `.support keyword add wowgold`, `.support list keywords`,
 | `EnhancedSupport.MailFilter.Message` | (see conf)| System message shown to the sender when `Action = 1`; empty to send none  |
 | `EnhancedSupport.MailFilter.BanAuthor`| `SupportModule` | Author recorded on Action 3/4 bans; also the default `.support list bans` search term |
 | `EnhancedSupport.AggressiveMaxLevel` | `0`       | Level gate for the scored, windowed and repetition passes; `0` disables them |
-| `EnhancedSupport.Score.Threshold`    | `4`       | Points at which the scored pass acts; `0` disables it. Points per signal via `Score.KeywordPoints` (2), `Score.MarkerPoints` (2), `Score.WeakKeywordPoints`/`MaxPoints` (1/2), `Score.RepeatCopyPoints`/`MaxPoints` (1/2) |
+| `EnhancedSupport.Score.Threshold`    | `4`       | Points at which the scored pass acts; `0` disables it. Points per signal via `Score.KeywordPoints` (2), `Score.MarkerPoints` (2), `Score.DiscordInvitePoints` (1, Discord invite with no other marker), `Score.WeakKeywordPoints`/`MaxPoints` (1/2), `Score.RepeatCopyPoints`/`MaxPoints` (1/2) |
 | `EnhancedSupport.LootFilter.LevelGap` | `0`      | Log loot whose required level exceeds the looter's level by at least this gap; `0` disables |
 | `EnhancedSupport.LootFilter.MaxLevel` | `0`      | Cap the loot check to looters at or below this level; `0` applies to all levels |
 | `EnhancedSupport.EmailFilter.Enable` | `1`       | Master switch for the account email-pattern check at character creation; runs once at least one pattern is configured |

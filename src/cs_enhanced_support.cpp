@@ -123,9 +123,10 @@ public:
             handler->PSendSysMessage("  Scored pass: disabled");
         else
             handler->PSendSysMessage(
-                "  Scored pass: acts at {} points (keyword +{}, marker +{}, weak keyword +{} capped {}, repeat copy +{} capped {}) for level <= {}",
+                "  Scored pass: acts at {} points (keyword +{}, marker +{}, discord invite +{}, weak keyword +{} capped {}, repeat copy +{} capped {}) for level <= {}",
                 scoreThreshold,
                 EnhancedSupport::GetScoreKeywordPoints(), EnhancedSupport::GetScoreMarkerPoints(),
+                EnhancedSupport::GetScoreDiscordInvitePoints(),
                 EnhancedSupport::GetScoreWeakKeywordPoints(), EnhancedSupport::GetScoreWeakKeywordMaxPoints(),
                 EnhancedSupport::GetScoreRepeatCopyPoints(), EnhancedSupport::GetScoreRepeatCopyMaxPoints(),
                 static_cast<uint32>(aggressiveMaxLevel));

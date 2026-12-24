@@ -80,6 +80,7 @@ namespace EnhancedSupport
     uint32 GetScoreThreshold();
     uint32 GetScoreKeywordPoints();
     uint32 GetScoreMarkerPoints();
+    uint32 GetScoreDiscordInvitePoints();
     uint32 GetScoreWeakKeywordPoints();
     uint32 GetScoreWeakKeywordMaxPoints();
     uint32 GetScoreRepeatCopyPoints();

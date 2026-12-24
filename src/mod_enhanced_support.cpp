@@ -134,6 +134,7 @@ namespace
     uint32 _scoreThreshold = 4;
     uint32 _scoreKeywordPoints = 2;
     uint32 _scoreMarkerPoints = 2;
+    uint32 _scoreDiscordInvitePoints = 1;
     uint32 _scoreWeakPoints = 1;
     uint32 _scoreWeakMaxPoints = 2;
     uint32 _scoreRepeatPoints = 1;
@@ -403,6 +404,37 @@ namespace
         return {};
     }
 
+    // Removes Discord invite links (with any http(s)/www prefix) from the
+    // collapsed text, so their "http" doesn't count as a full web marker.
+    // Sets found when at least one was removed.
+    std::string StripDiscordInvites(std::string const& collapsed, bool& found)
+    {
+        static constexpr std::array<std::string_view, 3> domains = { "discordapp.com", "discord.com", "discord.gg" };
+
+        std::string out = collapsed;
+        found = false;
+        for (std::string_view domain : domains)
+        {
+            std::size_t pos;
+            while ((pos = out.find(domain)) != std::string::npos)
+            {
+                std::size_t start = pos;
+                if (start >= 4 && out.compare(start - 4, 4, "www.") == 0)
+                    start -= 4;
+
+                if (start >= 5 && out.compare(start - 5, 5, "https") == 0)
+                    start -= 5;
+                else if (start >= 4 && out.compare(start - 4, 4, "http") == 0)
+                    start -= 4;
+
+                out.erase(start, pos + domain.size() - start);
+                found = true;
+            }
+        }
+
+        return out;
+    }
+
     // Scored pass shared by the mail and chat filters, replacing the old
     // two-signal (keyword AND marker) gate with a point total. A keyword hit in
     // the collapsed text is required and scores points; a URL/search marker,
@@ -425,11 +457,19 @@ namespace
         uint32 score = _scoreKeywordPoints;
         std::string breakdown = Acore::StringFormat("keyword '{}' +{}", keyword, _scoreKeywordPoints);
 
-        std::string_view const marker = FindUrlMarker(collapsed);
+        // Raid and guild recruitment routinely carries a Discord invite, so an
+        // invite alone scores less than other web markers.
+        bool hasDiscordInvite = false;
+        std::string_view const marker = FindUrlMarker(StripDiscordInvites(collapsed, hasDiscordInvite));
         if (!marker.empty())
         {
             score += _scoreMarkerPoints;
             breakdown += Acore::StringFormat(", marker '{}' +{}", marker, _scoreMarkerPoints);
+        }
+        else if (hasDiscordInvite && _scoreDiscordInvitePoints != 0)
+        {
+            score += _scoreDiscordInvitePoints;
+            breakdown += Acore::StringFormat(", discord invite +{}", _scoreDiscordInvitePoints);
         }
 
         std::vector<std::string> const weakHits = FindWeakKeywordHits(collapsed);
@@ -1175,6 +1215,11 @@ namespace EnhancedSupport
         return _scoreMarkerPoints;
     }
 
+    uint32 GetScoreDiscordInvitePoints()
+    {
+        return _scoreDiscordInvitePoints;
+    }
+
     uint32 GetScoreWeakKeywordPoints()
     {
         return _scoreWeakPoints;
@@ -1332,6 +1377,7 @@ namespace EnhancedSupport
         _scoreThreshold = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.Threshold", 4);
         _scoreKeywordPoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.KeywordPoints", 2);
         _scoreMarkerPoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.MarkerPoints", 2);
+        _scoreDiscordInvitePoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.DiscordInvitePoints", 1);
         _scoreWeakPoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.WeakKeywordPoints", 1);
         _scoreWeakMaxPoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.WeakKeywordMaxPoints", 2);
         _scoreRepeatPoints = sConfigMgr->GetOption<uint32>("EnhancedSupport.Score.RepeatCopyPoints", 1);
