@@ -793,10 +793,12 @@ EnhancedSupport.ArenaTelemetry.Suspect.Percent = 60
 #
 #    EnhancedSupport.WardenAlert.Enable
 #        Description: Log (and relay to Discord via mod-chat-transmitter's ChatFilter alias,
-#                     when available) every account ban issued by Warden, with the character,
-#                     IP, ban duration and reason. Kicks and log-only failures are not
-#                     reported. Warden bans only when Warden.ClientCheckFailAction is 2 in
-#                     worldserver.conf or a check is set to ban in the warden_action table.
+#                     when available) every account ban and kick issued by Warden, with the
+#                     character, IP, reason and, for bans, the ban duration. Log-only
+#                     failures are not reported. Repeat kicks of the same account within 10
+#                     minutes are reported once. The action per check comes from
+#                     Warden.ClientCheckFailAction in worldserver.conf or the warden_action
+#                     table.
 #                     Also gated by EnhancedSupport.Enable.
 #        Default:     0 (disabled)
 #                     1 (enabled)

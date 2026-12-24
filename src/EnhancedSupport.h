@@ -213,7 +213,7 @@ namespace EnhancedSupport
     bool AddSharedIpWhitelistEntry(std::string const& normalized, std::string const& note, std::string const& addedBy);
     bool RemoveSharedIpWhitelistEntry(std::string const& normalized);
 
-    // Warden alert: report (server log + Discord) when Warden bans an account.
+    // Warden alert: report (server log + Discord) when Warden bans or kicks an account.
     // Lives in warden_alert.cpp; LoadConfig() calls LoadWardenAlertConfig().
     void LoadWardenAlertConfig();
     bool IsWardenAlertEnabled();

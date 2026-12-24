@@ -34,7 +34,7 @@
 #include <mutex>
 #include <string>
 
-// Optional integration: relay Warden bans to Discord via mod-chat-transmitter.
+// Optional integration: relay Warden bans and kicks to Discord via mod-chat-transmitter.
 #if __has_include("mod-chat-transmitter/src/ChatTransmitter.h")
 #include "mod-chat-transmitter/src/ChatTransmitter.h"
 #define HAS_CHAT_TRANSMITTER 1
@@ -49,13 +49,15 @@ namespace
     uint32 _lastAlertAccount = 0;
     uint64 _lastAlertTime = 0;
 
-    // Packets a client had already queued are still handled after the ban and
-    // can fail again, so one ban may trigger the hook several times.
-    bool IsRepeatedAlert(uint32 accountId)
+    // Packets a client had already queued are still handled after the penalty
+    // and can fail again, so one penalty may trigger the hook several times. A
+    // kicked client usually relogs straight into the same check, so kicks are
+    // collapsed over a longer window.
+    bool IsRepeatedAlert(uint32 accountId, uint64 window)
     {
         uint64 const now = static_cast<uint64>(GameTime::GetGameTime().count());
         std::lock_guard<std::mutex> guard(_lastAlertMutex);
-        if (_lastAlertAccount == accountId && now < _lastAlertTime + MINUTE)
+        if (_lastAlertAccount == accountId && now < _lastAlertTime + window)
             return true;
 
         _lastAlertAccount = accountId;
@@ -86,11 +88,12 @@ public:
 
     void OnWardenPenalty(WorldSession* session, uint16 checkId, WardenActions action, std::string const& reason) override
     {
-        if (action != WARDEN_ACTION_BAN || !EnhancedSupport::IsEnabled() || !EnhancedSupport::IsWardenAlertEnabled())
+        if (action == WARDEN_ACTION_LOG || !EnhancedSupport::IsEnabled() || !EnhancedSupport::IsWardenAlertEnabled())
             return;
 
+        bool const isBan = action == WARDEN_ACTION_BAN;
         uint32 const accountId = session->GetAccountId();
-        if (IsRepeatedAlert(accountId))
+        if (IsRepeatedAlert(accountId, isBan ? MINUTE : 10 * MINUTE))
             return;
 
         std::string accountName;
@@ -102,9 +105,28 @@ public:
             ? Acore::StringFormat("{} (level {})", player->GetName(), player->GetLevel())
             : "none in world";
 
+        std::string const check = checkId > 0 ? Acore::StringFormat(" (check {})", checkId) : "";
+
+        if (!isBan)
+        {
+            LOG_INFO("module.enhancedsupport",
+                "WardenAlert: account {} ({}) kicked by Warden - character: {}, IP: {}, reason: {}{}",
+                accountName, accountId, character, session->GetRemoteAddress(), reason, check);
+
+#ifdef HAS_CHAT_TRANSMITTER
+            std::string const note = Acore::StringFormat(
+                "⚠️ **Warden kick** — **{}** (account {})\n"
+                "👤 Character: {}\n"
+                "🌐 IP: {}\n"
+                "🔎 Reason: {}{}",
+                accountName, accountId, character, session->GetRemoteAddress(), reason, check);
+            sChatTransmitter->QueueNotification("ChatFilter", note);
+#endif
+            return;
+        }
+
         uint32 const banSeconds = sWorld->getIntConfig(CONFIG_WARDEN_CLIENT_BAN_DURATION);
         std::string const duration = banSeconds > 0 ? secsToTimeString(banSeconds, true) : "permanent";
-        std::string const check = checkId > 0 ? Acore::StringFormat(" (check {})", checkId) : "";
 
         LOG_INFO("module.enhancedsupport",
             "WardenAlert: account {} ({}) banned by Warden - character: {}, IP: {}, duration: {}, reason: {}{}",
