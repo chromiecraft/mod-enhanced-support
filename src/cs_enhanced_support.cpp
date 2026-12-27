@@ -20,6 +20,7 @@
 #include "Chat.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
+#include "Log.h"
 #include "ObjectGuid.h"
 #include "ScriptMgr.h"
 #include "StringFormat.h"
@@ -27,6 +28,12 @@
 #include "WorldSession.h"
 
 #include <algorithm>
+
+// Optional integration: .support discord relays through mod-chat-transmitter.
+#if __has_include("mod-chat-transmitter/src/ChatTransmitter.h")
+#include "mod-chat-transmitter/src/ChatTransmitter.h"
+#define HAS_CHAT_TRANSMITTER 1
+#endif
 
 using namespace Acore::ChatCommands;
 
@@ -89,6 +96,7 @@ public:
             { "info",         HandleInfoCommand,   SEC_GAMEMASTER,    Console::Yes },
             { "action",       HandleActionCommand, SEC_ADMINISTRATOR, Console::Yes },
             { "reload",       HandleReloadCommand, SEC_ADMINISTRATOR, Console::Yes },
+            { "discord",      HandleDiscordCommand, SEC_ADMINISTRATOR, Console::Yes },
             { "list",         listTable },
             { "keyword",      keywordTable },
             { "weakkeyword",  weakKeywordTable },
@@ -352,6 +360,34 @@ public:
         EnhancedSupport::LoadSharedIpWhitelist();
         handler->PSendSysMessage("mod-enhanced-support: configuration, keywords, weak keywords, email patterns and IP whitelist reloaded.");
         return true;
+    }
+
+    // Success only means the message was queued: the relay gives no delivery result.
+    static bool HandleDiscordCommand(ChatHandler* handler, Tail message)
+    {
+        std::string text(message);
+        text.erase(0, text.find_first_not_of(" \t\r\n"));
+        if (text.empty())
+        {
+            handler->SendSysMessage("Usage: .support discord <message>");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+#ifdef HAS_CHAT_TRANSMITTER
+        if (sChatTransmitter->IsEnabled())
+        {
+            sChatTransmitter->QueueNotification("ChatFilter", text);
+            LOG_INFO("module.enhancedsupport", "Discord message queued by {}: {}",
+                handler->GetSession() ? handler->GetSession()->GetPlayerName() : "Console", text);
+            handler->SendSysMessage("Message queued for Discord.");
+            return true;
+        }
+#endif
+
+        handler->SendSysMessage("Not sent: mod-chat-transmitter is missing or disabled.");
+        handler->SetSentErrorMessage(true);
+        return false;
     }
 
     static bool HandleListKeywordsCommand(ChatHandler* handler)

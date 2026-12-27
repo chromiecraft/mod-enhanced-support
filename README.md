@@ -449,6 +449,7 @@ All commands live under `.support` and work in-game and from the server console.
 | `.support info`                          | Game Master   | Shows active settings: enabled state, mail and chat filter actions, keyword and email-pattern counts, ban author, message. |
 | `.support action <0-4>`                  | Administrator | Overrides the mail filter action at runtime (not saved; reverts on `.support reload` or restart). |
 | `.support reload`                        | Administrator | Reloads this module's config and keywords, independent of the global `.reload config`.       |
+| `.support discord <message>`             | Administrator | Sends the message to Discord through mod-chat-transmitter (ChatFilter alias). External tools can call it over SOAP or the console. |
 | `.support keyword add <keyword>`         | Administrator | Adds a blocked keyword (stored lowercased).                                                   |
 | `.support keyword remove <keyword>`      | Administrator | Removes a blocked keyword.                                                                    |
 | `.support list keywords`                 | Game Master   | Lists the blocked keywords.                                                                   |
