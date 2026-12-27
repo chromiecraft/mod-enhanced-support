@@ -107,6 +107,12 @@ public:
 
         std::string const check = checkId > 0 ? Acore::StringFormat(" (check {})", checkId) : "";
 
+#ifdef HAS_CHAT_TRANSMITTER
+        // The core only identifies a failed handshake by its reason text.
+        std::string const handshake = reason.starts_with("Request hash reply")
+            ? "\n🤝 Failed the Warden handshake at login, no check ID" : "";
+#endif
+
         if (!isBan)
         {
             LOG_INFO("module.enhancedsupport",
@@ -118,8 +124,8 @@ public:
                 "⚠️ **Warden kick** — **{}** (account {})\n"
                 "👤 Character: {}\n"
                 "🌐 IP: {}\n"
-                "🔎 Reason: {}{}",
-                accountName, accountId, character, session->GetRemoteAddress(), reason, check);
+                "🔎 Reason: {}{}{}",
+                accountName, accountId, character, session->GetRemoteAddress(), reason, check, handshake);
             sChatTransmitter->QueueNotification("ChatFilter", note);
 #endif
             return;
@@ -138,8 +144,8 @@ public:
             "👤 Character: {}\n"
             "🌐 IP: {}\n"
             "🕓 Duration: {}\n"
-            "🔎 Reason: {}{}",
-            accountName, accountId, character, session->GetRemoteAddress(), duration, reason, check);
+            "🔎 Reason: {}{}{}",
+            accountName, accountId, character, session->GetRemoteAddress(), duration, reason, check, handshake);
         sChatTransmitter->QueueNotification("ChatFilter", note);
 #endif
     }
